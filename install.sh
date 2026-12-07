@@ -6,7 +6,7 @@ set -euo pipefail
 # one day old, matching mise self-update's default 24h minimum release age.
 # The platform versions exist so each asset checksum updates with that same
 # release, and they must stay equal to MISE_MIN_VERSION and mise.toml min_version.
-readonly MISE_MIN_VERSION="2026.11.15"
+readonly MISE_MIN_VERSION="2026.12.3"
 readonly MISE_LINUX_X64_VERSION="2026.11.15"
 readonly MISE_LINUX_X64_SHA256="e73c31d180fce11e0852f354f112b1b0d7412f666d725fe3fbb39d1dfb147676"
 readonly MISE_MACOS_ARM64_VERSION="2026.11.15"
