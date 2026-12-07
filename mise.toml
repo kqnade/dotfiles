@@ -34,7 +34,7 @@ delta = { version = "0.23.0", os = ["linux", "macos/arm64"] }
   "vendored-libgit2",
 ] }
 fzf = "0.75.0"
-"github:sharkdp/fd" = "10.5.0"
+"github:sharkdp/fd" = "10.5.2"
 ripgrep = "16.0.0"
 bat = "0.27.0"
 zoxide = "0.10.0"
