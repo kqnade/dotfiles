@@ -192,6 +192,24 @@ class ValidateMiseTests(unittest.TestCase):
                     if "currentDigest" in matches[0].groupdict():
                         self.assertRegex(matches[0].group("currentDigest"), r"^[0-9a-f]{64}$")
 
+    def test_mise_tool_non_major_updates_share_one_pr(self) -> None:
+        config = json.loads(
+            strip_json_comments((ROOT / "renovate.jsonc").read_text())
+        )
+        rules = [
+            rule for rule in config["packageRules"]
+            if rule.get("groupName") == "mise tools non-major"
+        ]
+        self.assertEqual(len(rules), 1)
+        rule = rules[0]
+        self.assertEqual(rule.get("matchManagers"), ["mise"])
+        self.assertEqual(set(rule.get("matchUpdateTypes", [])), {"minor", "patch"})
+        # No later rule may move a mise tool into another group.
+        later = config["packageRules"][config["packageRules"].index(rule) + 1:]
+        for other in later:
+            if "groupName" in other:
+                self.assertNotIn("mise", other.get("matchManagers", []), other)
+
     def test_1password_uses_http_backend(self) -> None:
         manifest = tomllib.loads((ROOT / "mise.toml").read_text())
         self.assertEqual(manifest["tool_alias"]["1password-cli"], "http:1password-cli")
