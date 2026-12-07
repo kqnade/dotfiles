@@ -7,8 +7,8 @@ set -euo pipefail
 # The platform versions exist so each asset checksum updates with that same
 # release, and they must stay equal to MISE_MIN_VERSION and mise.toml min_version.
 readonly MISE_MIN_VERSION="2026.11.15"
-readonly MISE_LINUX_X64_VERSION="2026.11.15"
-readonly MISE_LINUX_X64_SHA256="e73c31d180fce11e0852f354f112b1b0d7412f666d725fe3fbb39d1dfb147676"
+readonly MISE_LINUX_X64_VERSION="2026.12.3"
+readonly MISE_LINUX_X64_SHA256="81d651c94870c76e34958b41ddf9b8ff5fa7aec0bd0a496b2c141c1d1cb75640"
 readonly MISE_MACOS_ARM64_VERSION="2026.11.15"
 readonly MISE_MACOS_ARM64_SHA256="ea7a9f1d75156348bfd334c784c9a6e5c29f9e9edf4567555d552ce3d48a571d"
 readonly MISE_MACOS_X64_VERSION="2026.11.15"
