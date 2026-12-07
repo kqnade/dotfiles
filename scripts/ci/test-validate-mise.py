@@ -158,6 +158,12 @@ class ValidateMiseTests(unittest.TestCase):
         ]
         self.assertEqual(len(grouped), 1)
         self.assertEqual(grouped[0].get("minimumReleaseAge"), "1 day")
+        # Asset managers set packageName to the platform, so only depName groups all four.
+        self.assertNotIn("matchPackageNames", grouped[0])
+        self.assertEqual(
+            set(grouped[0].get("matchDepNames", [])),
+            {manager["depNameTemplate"] for manager in managers},
+        )
         sources = {
             "jdx/mise": {
                 "install.sh": installer,

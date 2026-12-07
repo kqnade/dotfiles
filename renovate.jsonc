@@ -172,8 +172,8 @@
 
   "packageRules": [
     {
-      "description": "Move CI, bootstrap, and Renovate onto one mise release after it is old enough for mise self-update.",
-      "matchPackageNames": [
+      "description": "Move CI, bootstrap, and Renovate onto one mise release after it is old enough for mise self-update. Match depName: the asset managers use packageName linux-x64 / macos-*.",
+      "matchDepNames": [
         "jdx/mise",
         "jdx/mise-linux-x64",
         "jdx/mise-macos-arm64",
