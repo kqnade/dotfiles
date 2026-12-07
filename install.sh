@@ -6,13 +6,13 @@ set -euo pipefail
 # one day old, matching mise self-update's default 24h minimum release age.
 # The platform versions exist so each asset checksum updates with that same
 # release, and they must stay equal to MISE_MIN_VERSION and mise.toml min_version.
-readonly MISE_MIN_VERSION="2026.12.3"
-readonly MISE_LINUX_X64_VERSION="2026.12.3"
-readonly MISE_LINUX_X64_SHA256="81d651c94870c76e34958b41ddf9b8ff5fa7aec0bd0a496b2c141c1d1cb75640"
-readonly MISE_MACOS_ARM64_VERSION="2026.12.3"
-readonly MISE_MACOS_ARM64_SHA256="ab31c418030fe7d384d7bdf78917e6acd63f130eb9129879dea2cbb394481dc2"
-readonly MISE_MACOS_X64_VERSION="2026.12.3"
-readonly MISE_MACOS_X64_SHA256="54755969c5e2edd25d789b1e8cc7abdc950b2620949e59d72301f8f86a5a7241"
+readonly MISE_MIN_VERSION="2026.12.4"
+readonly MISE_LINUX_X64_VERSION="2026.12.4"
+readonly MISE_LINUX_X64_SHA256="afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128"
+readonly MISE_MACOS_ARM64_VERSION="2026.12.4"
+readonly MISE_MACOS_ARM64_SHA256="a59205557d94a9d43f334e5a336a69462df0e965ded1ee3bc9330f42fd92d54d"
+readonly MISE_MACOS_X64_VERSION="2026.12.4"
+readonly MISE_MACOS_X64_SHA256="a9e32d9db700a072dc82d14e30b42d8eae0cc72c52e4c9f4334c8cf5ada8a8c0"
 readonly REPO_URL="${DOTFILES_REPO_URL:-https://github.com/kqnade/dotfiles.git}"
 readonly REPO_REF="${DOTFILES_REPO_REF:-}"
 readonly REPO_DIR="${DOTFILES_REPO_DIR:-${HOME}/repos/github.com/kqnade/dotfiles}"
