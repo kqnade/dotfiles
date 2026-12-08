@@ -25,7 +25,7 @@
 
   // CI、ローカル bootstrap、lock 更新が同じ mise を使う。
   "constraints": {
-    "mise": "2026.12.4"
+    "mise": "v2026.12.5"
   },
 
   // Approveと必須CIの成功後、GitHubのnative auto-mergeでsquashする。
