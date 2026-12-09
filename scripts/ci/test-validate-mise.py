@@ -164,6 +164,13 @@ class ValidateMiseTests(unittest.TestCase):
             set(grouped[0].get("matchDepNames", [])),
             {manager["depNameTemplate"] for manager in managers},
         )
+        # Only the custom manager may move constraints.mise, together with its pins.
+        self.assertTrue(any(
+            rule.get("matchDepTypes") == ["tool-constraint"]
+            and rule.get("matchFileNames") == ["renovate.jsonc"]
+            and rule.get("enabled") is False
+            for rule in config["packageRules"]
+        ))
         sources = {
             "jdx/mise": {
                 "install.sh": installer,
