@@ -211,18 +211,6 @@
       "versioning": "semver"
     },
     {
-      "description": "Open one PR for minor and patch updates of mise-managed tools. Separate PRs went BEHIND after every merge, and each rebase dismissed the approval. Major updates and security fixes keep their own PRs.",
-      "matchManagers": [
-        "mise"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "groupName": "mise tools non-major",
-      "groupSlug": "mise-tools-non-major"
-    },
-    {
       "description": "Assign yaskkserv2 revision updates to the master digest manager.",
       "matchManagers": [
         "mise"
