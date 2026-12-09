@@ -7,9 +7,10 @@ readonly FONT_SHA256="45faeef7b5d8bc591bcc5887a2ca0c5fb9028066f18a5a52cd6f10b7d6
 readonly FONT_URL="https://github.com/yuru7/udev-gothic/releases/download/v${FONT_VERSION}/UDEVGothic_NF_v${FONT_VERSION}.zip"
 
 font_exists() {
-  find "$font_dir" \
-    -maxdepth 1 -type f -name 'UDEVGothic*.ttf' -print -quit 2>/dev/null |
-    grep -q .
+  local found
+  found="$(find "$font_dir" \
+    -maxdepth 1 -type f -name 'UDEVGothic*.ttf' -print -quit 2>/dev/null || true)"
+  [[ -n "$found" ]]
 }
 
 case "$(uname -s)" in
