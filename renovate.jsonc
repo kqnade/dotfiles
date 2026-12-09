@@ -185,6 +185,16 @@
       "commitMessageTopic": "mise"
     },
     {
+      "description": "constraints.mise is tracked by the jdx/mise custom manager with install.sh and mise.toml. Renovate's own tool-constraint extraction would update it alone, with a v prefix.",
+      "matchFileNames": [
+        "renovate.jsonc"
+      ],
+      "matchDepTypes": [
+        "tool-constraint"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Track stable 1Password CLI releases through mise's version endpoint because the aqua registry package has no resolvable upstream repository.",
       "matchManagers": [
         "mise"
