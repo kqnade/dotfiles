@@ -21,7 +21,7 @@ cursor-agent = "http:cursor-agent"
 chezmoi = "2.74.2"
 # Intel macOS is unsupported. sheldon and delta publish Linux and Apple Silicon archives only.
 sheldon = { version = "0.8.6", os = ["linux", "macos/arm64"] }
-starship = "1.27.0"
+starship = "1.28.0"
 gh = "2.106.1"
 ghq = "1.12.0"
 git-lfs = "3.8.1"
@@ -37,21 +37,21 @@ fzf = "0.75.0"
 "github:sharkdp/fd" = "10.5.2"
 ripgrep = "16.0.0"
 bat = "0.27.0"
-zoxide = "0.10.0"
+zoxide = "0.11.0"
 jq = "1.8.2"
 yq = "4.54.3"
 just = "1.59.0"
-"github:atuinsh/atuin" = "18.25.1"
-"aqua:babarot/gomi" = "1.12.0"
+"github:atuinsh/atuin" = "18.26.0"
+"aqua:babarot/gomi" = "1.14.1"
 btop = { version = "1.4.8", os = ["linux"] }
 
 # Editor and source validation
 neovim = "0.12.7"
 tree-sitter = "0.27.2"
-shellcheck = "0.11.0"
-shfmt = "3.14.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
 taplo = "0.10.0"
-typos = "1.52.2"
+typos = "1.53.0"
 "npm:typescript" = { version = "7.0.2", depends = ["node"] }
 "npm:pyright" = { version = "1.1.414", depends = ["node"] }
 "npm:bash-language-server" = { version = "5.8.1", depends = ["node"] }
@@ -62,11 +62,11 @@ python = "3.15.2"
 node = "26.14.0"
 # denops and skkeleton need the deno executable. denops requires 2.3.0 or newer.
 deno = "2.9.8"
-"github:pnpm/pnpm" = "12.27.0"
-uv = "0.13.10"
+"github:pnpm/pnpm" = "12.28.0"
+uv = "0.13.13"
 
 # Agent and application CLIs
-1password-cli = { version = "2.42.0", url = 'https://cache.agilebits.com/dist/1P/op2/pkg/v{{ version }}/op_{{ os(macos="darwin") }}_{{ arch(x64="amd64") }}_v{{ version }}.zip', version_list_url = "https://mise-versions.jdx.dev/1password-cli" }
+1password-cli = { version = "2.43.0", url = 'https://cache.agilebits.com/dist/1P/op2/pkg/v{{ version }}/op_{{ os(macos="darwin") }}_{{ arch(x64="amd64") }}_v{{ version }}.zip', version_list_url = "https://mise-versions.jdx.dev/1password-cli" }
 herdr = { version = "v0.9.5", os = ["linux"] }
 cursor-agent = { version = "2026.11.13-eacade1", url = 'https://downloads.cursor.com/lab/{{ version }}/{{ os(macos="darwin") }}/{{ arch(x64="x64", arm64="arm64") }}/agent-cli-package.tar.gz', bin_path = "dist-package", strip_components = 0, version_list_url = "https://cursor.com/install", version_regex = 'downloads\.cursor\.com/lab/([0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]+)/' }
 
