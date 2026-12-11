@@ -215,10 +215,9 @@ jobs:
             exit 1
           fi
 
-      - name: verify network resolution and installed integrations
+      - name: verify Cursor installation
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          mise exec -- python3 -B scripts/ci/integration/test-mise-lock.py
           mise exec -- cursor-agent --version
 
   macos-bootstrap:

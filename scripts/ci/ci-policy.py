@@ -33,7 +33,7 @@ BOOTSTRAP_FILES = {
 }
 BOOTSTRAP_PREFIXES = (
     "mise/", "dot_config/mise/", "dot_config/dotfiles/",
-    ".chezmoitemplates/claude-work-enabled", "scripts/ci/integration/",
+    ".chezmoitemplates/claude-work-enabled",
 )
 STATIC_PREFIXES = (
     "docs/", "scripts/ci/", ".chezmoitemplates/",

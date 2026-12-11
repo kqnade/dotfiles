@@ -55,11 +55,9 @@ PRへの付与に必要な `pull-requests: write` と、未作成ラベルの作
 mise exec -- python3 -B scripts/ci/validate-repository.py
 ```
 
-ネットワークでのlock解決はintegrationに分けます。
-Fedoraではlock解決とCursor CLI、macOS arm64では会社用Claudeのオプトイン導入を検証します。
+FedoraではCursor CLI、macOS arm64では会社用Claudeのオプトイン導入を検証します。
 
 ```sh
-mise exec -- python3 -B scripts/ci/integration/test-mise-lock.py
 mise exec -- cursor-agent --version
 ```
 
