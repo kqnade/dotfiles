@@ -18,7 +18,7 @@ cursor-agent = "http:cursor-agent"
 
 [tools]
 # Bootstrap and shell
-chezmoi = "2.74.2"
+chezmoi = "2.75.0"
 # Intel macOS is unsupported. sheldon and delta publish Linux and Apple Silicon archives only.
 sheldon = { version = "0.8.6", os = ["linux", "macos/arm64"] }
 starship = "1.27.0"
