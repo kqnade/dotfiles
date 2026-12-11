@@ -1,7 +1,7 @@
 # Priority
 
 1. Split responsibilities and call boundaries first.
-2. Guarantee observable behavior at those boundaries; add tests only when needed.
+2. Guarantee observable behavior at those boundaries; add a test only when existing checks miss a costly regression.
 3. Leave PR prose to humans; the agent supplies bullet material only.
 4. Answer with conclusions first and short bullets.
 
@@ -21,13 +21,15 @@
 
 # Tests
 
+- Default verification is existing checks plus running the changed behavior. A defect fix, new file, or removal does not by itself require a new test.
+- Add a test only when a boundary contract appears or changes, a regression there would be costly and silent, and existing checks would not catch it.
 - Contract target is observable before/after difference and goal achievement, not signatures or internal structure.
 - Prefer real collaborators for in-repo modules. Limit doubles to external or contract boundaries.
-- Avoid brittle tests: mock-heavy suites, private probing, and expectations copied from implementation output.
-- Add a test only when a new responsibility boundary appears or an existing boundary's observable behavior changes.
-- If existing proportionate checks already cover the change, add neither a new test nor a new tester.
-- When adding a test: name the expectation, assert only externally observable results, and do not paste implementation output into the expected value.
-- Do not require a Red→Green ritual. Prefer clear splits and contract quality.
+- Do not restate the implementation in tests: no copied constants, lists, or output, and no doubles that only replay a call sequence. Avoid private probing.
+- Do not add tests that only prove something removed is absent. The removal itself and version control record it.
+- Do not commit tests written to explore or reproduce a problem. Keep one test per observable outcome, not one per defect, platform, or edge case.
+- When adding a test, name the expectation and extend the suite that owns the boundary before creating a new one. Remove tests a change makes redundant.
+- Do not use Red→Green cycles or record Red/Green evidence. Prefer clear splits and contract quality.
 
 # Coding
 
@@ -178,7 +180,7 @@
 
 # Skills
 
-- `responsibility-boundary`: implementation and bug fixes. Split responsibilities, then add
-  boundary contracts only when observable behavior changes.
+- `responsibility-boundary`: implementation and bug fixes. Split responsibilities, verify with
+  existing checks, and add a test only for a costly regression those checks miss.
 - `claim-review`: review-only alignment of claims, verification, boundaries, and implementation.
 - `handoff`: explicit save or resume of thin Markdown continuity records.

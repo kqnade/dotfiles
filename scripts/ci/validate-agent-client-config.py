@@ -44,7 +44,6 @@ if not isinstance(permissions, dict):
     fail("Claude settings permissions must be an object")
 
 required_permissions = {
-    "allow": {"Bash(git add *)", "Bash(git commit *)"},
     "ask": {
         "Bash(rm *)",
         "Bash(git reset *)",
@@ -67,5 +66,5 @@ for level, required in required_permissions.items():
     if missing:
         fail(f"Claude permissions.{level} is missing: {sorted(missing)}")
 
-if "Bash(git *)" in permissions["allow"]:
+if "Bash(git *)" in permissions.get("allow", []):
     fail("Claude permissions.allow must not pre-approve the git namespace")

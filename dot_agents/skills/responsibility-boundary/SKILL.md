@@ -1,6 +1,6 @@
 ---
 name: responsibility-boundary
-description: Implement features or fix defects by splitting responsibilities first, then adding tests only at observable call boundaries. Use for implementation and bug fixes, not review-only or documentation-only work.
+description: Implement features or fix defects by splitting responsibilities first, verifying observable behavior at call boundaries, and adding a test only when existing checks miss a costly regression. Use for implementation and bug fixes, not review-only or documentation-only work.
 ---
 
 # Responsibility Boundary
@@ -21,17 +21,23 @@ without explicit authorization.
 
 ## Decide whether a contract test is required
 
-Add a test only when a new responsibility boundary appears or an existing boundary's
-observable behavior changes. If existing proportionate checks already cover the change, add
-neither a new test nor a new tester.
+Verify with existing checks and by running the changed behavior. A defect fix, new file, or
+removal does not by itself require a test. Add one only when a boundary contract appears or
+changes, a regression there would be costly and silent, and existing checks would not catch it.
 
 When a test is required:
 
 - Name the expected behavior.
+- Extend the suite that owns the boundary before creating a new one.
 - Assert only results observable from outside the unit.
 - Prefer real in-repo collaborators; limit doubles to external or contract boundaries.
-- Do not copy implementation constants, structures, or output into expectations.
-- Do not require a Red→Green ritual.
+- Do not copy implementation constants, lists, structures, or output into expectations, and do
+  not use doubles only to replay a call sequence.
+
+Do not commit tests written to explore or reproduce a problem, tests that only prove something
+removed is absent, or one test per defect, platform, or edge case where one observable outcome
+suffices. Remove tests the change makes redundant. Do not use Red→Green cycles or record
+Red/Green evidence.
 
 ## Implement the minimum
 

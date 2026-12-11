@@ -8,7 +8,7 @@ alwaysApply: true
 Apply these after any repository `AGENTS.md`. The full text is `~/.agents/AGENTS.md`.
 
 - Separate how a behavior is called from how it is implemented.
-- Add a test only when an observable responsibility boundary changes.
+- Verify with existing checks first. Add a test only when existing checks miss a costly regression at a responsibility boundary. Do not commit exploratory tests, tests that only prove removal, or tests that restate the implementation.
 - Do not create or draft PR/MR titles or bodies. Return bullet material only when asked.
 - Put the conclusion first. Keep facts, conditions, and uncertainty.
 - Search the web with Exa for documentation and pinpoint lookups, and with Parallel for investigation and comparison. Send only public information in queries and fetched URLs: no secrets, credentials, private repository content, internal hostnames, or customer data. Use the billed Parallel `web_research` or Exa Agent only when the user explicitly asks for in-depth research.

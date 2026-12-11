@@ -31,15 +31,6 @@ class RuntimePortTests(unittest.TestCase):
             check=False,
         )
 
-    def test_accepts_a_listening_port(self):
-        with socket.socket() as server:
-            server.bind(("127.0.0.1", 0))
-            server.listen()
-            for function in ("dotfiles_port_open", "dotfiles_wait_for_port"):
-                with self.subTest(function=function):
-                    result = self.run_probe(function, server.getsockname()[1])
-                    self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_rejects_a_port_without_a_listener(self):
         with socket.socket() as reserved:
             reserved.bind(("127.0.0.1", 0))

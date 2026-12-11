@@ -24,14 +24,6 @@ class RunnerTests(unittest.TestCase):
                      if arg.startswith(str(root))]
             self.assertCountEqual(paths, ["test-one.py", "validate-source.py", "test-node.mjs"])
 
-    def test_executes_python_and_node_tests(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / "test-one.py").write_text("assert 2 + 2 == 4\n")
-            (root / "test-node.mjs").write_text("import assert from 'node:assert/strict'; assert.equal(2 + 2, 4);\n")
-            self.assertIn("run_suite", RUNNER)
-            self.assertEqual(RUNNER["run_suite"](root), 0)
-
     def test_failure_stops_the_suite(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

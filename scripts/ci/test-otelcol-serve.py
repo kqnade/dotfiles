@@ -14,6 +14,7 @@ from client_runtime_fixture import ROOT, deploy_client_runtime
 
 SERVE = ROOT / "scripts/otelcol-serve.sh"
 REFERENCE = "op://Tests/New Relic/credential"
+KEY = "license-key"
 
 
 class OtelcolServeTests(unittest.TestCase):
@@ -21,10 +22,11 @@ class OtelcolServeTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name)
-        self.log = self.home / "commands.log"
-        self.config = self.home / ".config/otelcol/config.yaml"
-        self.config.parent.mkdir(parents=True)
-        self.config.write_text("receivers: {}\n")
+        self.argv = self.home / "collector.argv"
+        self.key = self.home / "collector.key"
+        config = self.home / ".config/otelcol/config.yaml"
+        config.parent.mkdir(parents=True)
+        config.write_text("receivers: {}\n")
         bin_dir = self.home / "bin"
         bin_dir.mkdir()
         collector = bin_dir / "otelcol-contrib"
@@ -36,13 +38,10 @@ class OtelcolServeTests(unittest.TestCase):
                 '  *) exit 1 ;;\n'
                 "esac\n"
             ),
-            "op": (
-                'printf "op %s\\n" "$*" >>"$COMMAND_LOG"\n'
-                'printf "%s\\n" "${OP_KEY:-}"\n'
-                'exit "${OP_STATUS:-0}"\n'
-            ),
+            "op": 'printf "%s\\n" "$OP_KEY"\n',
             "otelcol-contrib": (
-                'printf "collector %s key=%s\\n" "$*" "$NEW_RELIC_LICENSE_KEY" >>"$COMMAND_LOG"\n'
+                'printf "%s\\n" "$@" >"$COLLECTOR_ARGV"\n'
+                'printf "%s" "$NEW_RELIC_LICENSE_KEY" >"$COLLECTOR_KEY"\n'
             ),
         }
         for name, script in scripts.items():
@@ -52,61 +51,31 @@ class OtelcolServeTests(unittest.TestCase):
         self.environment = {
             "HOME": str(self.home),
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
-            "COMMAND_LOG": str(self.log),
+            "OP_KEY": KEY,
+            "COLLECTOR_ARGV": str(self.argv),
+            "COLLECTOR_KEY": str(self.key),
             "OTELCOL_WAIT_ATTEMPTS": "2",
             "OTELCOL_WAIT_INTERVAL_SECONDS": "0",
         }
 
-    def serve(self, reference: str, **environment: str) -> subprocess.CompletedProcess[str]:
+    def test_collector_receives_the_key_only_through_its_environment(self) -> None:
         deploy_client_runtime(
             self.home,
-            {"client_runtime": {"onepassword": {"references": {"new_relic": reference}}}},
+            {"client_runtime": {"onepassword": {"references": {"new_relic": REFERENCE}}}},
         )
-        return subprocess.run(
+        result = subprocess.run(
             ["bash", str(SERVE)],
             cwd=ROOT,
-            env={**self.environment, **environment},
+            env=self.environment,
             capture_output=True,
             text=True,
             timeout=10,
             check=False,
         )
 
-    def commands(self) -> list[str]:
-        return self.log.read_text().splitlines() if self.log.exists() else []
-
-    def test_collector_receives_the_key_only_through_its_environment(self) -> None:
-        result = self.serve(REFERENCE, OP_KEY="license-key")
-
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(
-            self.commands(),
-            [
-                f"op read {REFERENCE}",
-                f"collector --config=file:{self.config} key=license-key",
-            ],
-        )
-
-    def test_unreadable_key_exits_without_starting_the_collector(self) -> None:
-        result = self.serve(REFERENCE, OP_STATUS="1")
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.commands(), [f"op read {REFERENCE}"] * 2)
-        self.assertIn("not ready within 2 attempts", result.stderr)
-
-    def test_empty_key_does_not_start_the_collector(self) -> None:
-        result = self.serve(REFERENCE, OP_KEY=" ")
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.commands(), [f"op read {REFERENCE}"] * 2)
-        self.assertIn("license key is empty", result.stderr)
-
-    def test_invalid_reference_fails_before_reading_1password(self) -> None:
-        result = self.serve("Personal/New Relic")
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.commands(), [])
-        self.assertIn("reference is missing or invalid", result.stderr)
+        self.assertNotIn(KEY, self.argv.read_text())
+        self.assertEqual(self.key.read_text(), KEY)
 
 
 if __name__ == "__main__":

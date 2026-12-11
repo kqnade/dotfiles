@@ -52,6 +52,29 @@ Arch Linux x64, and Fedora/Arch under WSL x64. Intel macOS is not a supported ta
 | Run the repository validators | `mise exec -- python3 scripts/ci/validate-repository.py` |
 | Create a signed local commit | `git commit -m '<gitmoji> <type>: <summary>'` |
 
+## Tests
+
+Existing validators, `chezmoi diff`, `mise run doctor`, and a direct run of the changed command are
+the default verification. Fixing a defect, adding a file, or retiring a target does not by itself
+require a new test.
+
+- Add or extend a test only when a regression would be silent and costly and no existing check
+  catches it, such as secret and identity masking, command blocking, download verification,
+  checks or CI gates that could pass on failure, and preserving user-owned files during removal
+  or overwrite.
+- Do not commit tests written to explore or reproduce a problem. Keep one test per observable
+  outcome, not one per defect, platform, or edge case found while working.
+- Do not add tests that only prove a retired file, setting, service, or wording is absent. The
+  removed source, the `.chezmoiremove` entry, and Git history already record the removal.
+- Do not restate the implementation in a test. Do not copy endpoint, package, version, or path
+  lists, and do not stub `mise`, `op`, `launchctl`, `systemctl`, or package managers only to replay
+  the script's command sequence. Assert results a user would observe.
+- Extend the `scripts/ci/test-*.py` that owns the boundary. Create a new file only for a new
+  boundary; `validate-repository.py` runs every `test-*.py`, so each file is a permanent CI cost.
+- Do not follow Red→Green cycles or record Red/Green evidence. `.dev/` records that require TDD are
+  history, not the current process.
+- When a change makes a test redundant, remove that test in the same change.
+
 Run focused checks first, then the repository validator when the affected contract requires it.
 Always inspect the final diff and run `git diff --check` before handing work off. Report the commands
 run, their results, and anything left unverified. For complex or high-risk changes, use a fresh-context
@@ -165,9 +188,9 @@ prerequisites; reconcile them with current files before use.
 
 - Commit messages use gitmoji prefixes.
 - Default branch is `trunk`.
-- Each local commit must be a cohesive, reviewable Green increment. Stage only its paths or hunks,
-  inspect the staged diff, and create a signed commit. Pushes and pull-request mutations require
-  separate explicit authorization.
+- Each local commit must be a cohesive, reviewable increment that passes its checks. Stage only
+  its paths or hunks, inspect the staged diff, and create a signed commit. Pushes and pull-request
+  mutations require separate explicit authorization.
 - CI always runs offline validators and behavior tests through `scripts/ci/validate-repository.py`.
   Foundation changes in PRs and weekly/manual runs also perform real installs: macOS arm64
   exercises work Claude opt-in and public interfaces, Fedora checks Linux components and package

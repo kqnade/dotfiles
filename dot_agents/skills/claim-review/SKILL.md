@@ -29,7 +29,8 @@ regression, compare with base under equivalent conditions or report the cause as
 
 Prefer real behavior over doubles inside the change. Flag brittle tests that mirror
 implementation structure, probe private surfaces, or paste implementation output into
-expectations.
+expectations. Flag added tests that existing checks already cover, only prove something removed
+is absent, replay a doubled call sequence, or remain from exploration.
 
 ## Report
 
