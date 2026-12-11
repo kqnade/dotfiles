@@ -47,6 +47,7 @@ Claudeのログインは承認済みの仕事用accountで行います。イン�
 | 共通のuser instructions | `dot_agents/AGENTS.md` |
 | 共通のworkflow Skills | `dot_agents/skills/` |
 | 会社用Claudeの導入選択 | chezmoiローカル設定の`data.claude_work_enabled` |
+| CursorのMCP server | `dot_cursor/modify_mcp.json` |
 
 共通指示は`~/.agents/AGENTS.md`、Skillsは`~/.agents/skills/`に配備します。
 Claudeには`~/.claude/CLAUDE.md`と`~/.claude/skills/<name>`からリンクします。
@@ -75,6 +76,25 @@ Cursorは既定でClaudeのuser hooksも読み込みます。repository hookは�
 Cursorの利用accountとデータの扱いは、そのrepositoryの規約に従ってください。
 
 LinuxのHerdr integrationは会社用Claudeが有効な場合だけ導入します。
+
+## Web検索（Parallel、Exa）
+
+Claude CodeとCursorはParallelとExaのhosted MCPでweb検索します。検索クエリと取得するURLは各社へ送られます。
+会社のrepositoryで使う場合も同じです。サインイン後の呼び出しは各社のaccountに課金されます。
+使い分けは共通指示`dot_agents/AGENTS.md`の`Web search`と、Cursorの`dot_cursor/rules/agents.mdc`に書きます。
+
+- Claude CodeはParallelを設定の`extraKnownMarketplaces`で`parallel-web/parallel-agent-skills`から登録し、
+  `parallel@parallel-agent-skills`を有効にします。Exaは`exa@claude-plugins-official`を有効にします。
+  未取得のpluginはsession開始後に背景で取得されます。`/plugin`のErrorsに`not cached`が出る場合は、
+  `claude plugin install exa@claude-plugins-official`のように対象を指定してインストールします。
+- Claude Codeの両pluginはサインインなしでも検索できます。Parallelの`web_research`とExa Agentはサインインが必要で、
+  `/mcp`で`parallel-search`または`exa`を選んでサインインします。
+- Parallel pluginのdeep research、enrichment、FindAll、Monitorのskillは`parallel-cli`の導入と認証が別に必要です。
+  このrepositoryは`parallel-cli`を導入しません。
+- Cursorは`~/.cursor/mcp.json`の`mcpServers.parallel`と`mcpServers.exa`に、サインインを要求する
+  `https://mcp.parallel.ai/mcp?login`と`https://mcp.exa.ai/mcp?login`を設定します。ほかのserverとキーは保持します。
+  既存ファイルのコメントと末尾カンマは読み込めますが、書き戻すとコメントは消えます。
+  初回はCursorのMCP設定、または`cursor-agent mcp login parallel`と`cursor-agent mcp login exa`でサインインします。
 
 ## New Relic への telemetry
 

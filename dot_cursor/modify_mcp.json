@@ -1,0 +1,8 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $config := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $config = fromJsonc .chezmoi.stdin -}}
+{{- end -}}
+{{- $config = setValueAtPath "mcpServers.exa.url" "https://mcp.exa.ai/mcp?login" $config -}}
+{{- $config = setValueAtPath "mcpServers.parallel.url" "https://mcp.parallel.ai/mcp?login" $config -}}
+{{ toPrettyJson $config -}}

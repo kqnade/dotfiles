@@ -95,6 +95,7 @@ worktrees; small changes do not require a multi-agent workflow.
 | Shared workflow skill | `dot_agents/skills/<name>/` |
 | Common user instructions | `dot_agents/AGENTS.md` |
 | Cursor personal alwaysApply rule | `dot_cursor/rules/` |
+| Cursor MCP server | `dot_cursor/modify_mcp.json` |
 | Claude-specific rule, setting, hook, or skill link | `dot_claude/` |
 
 Chezmoi source names describe their deployed targets: `dot_` becomes a leading `.`,

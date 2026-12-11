@@ -80,6 +80,22 @@
 - Keep small changes local when delegation would add more overhead than value. Report blockers
   and unfinished work; inspect partial results before retrying, without silently expanding scope.
 
+# Web search
+
+- Use Exa for pinpoint lookups: official documentation pages, current library or API usage, and
+  pages within or similar to a known site. Start with `web_search_exa`; use `web_fetch_exa` only
+  when the excerpts are insufficient.
+- Use Parallel for investigation and judgment: gathering evidence for a failure cause, comparing
+  options, and checking claims across sources. Start with its `web_search`; use `web_decisions`
+  for a sourced probability, choice among options, or score.
+- When the chosen provider is unavailable, rate-limited, or unhelpful, try the other provider
+  before the client's built-in web tools.
+- Queries and fetched URLs go to the provider. Send only public information in both: no secrets,
+  credentials, private repository content, internal hostnames, or customer data.
+- Parallel `web_research` and Exa Agent bill the signed-in account. Use them only when the user
+  explicitly asks for in-depth research. Prefer Parallel `web_research` over the CLI-backed
+  Parallel skills, which need `parallel-cli`.
+
 # Tool approval explanations
 
 - Before each tool call that requires human approval, explain its purpose and concrete target in
