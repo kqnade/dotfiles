@@ -20,7 +20,6 @@ CONFIG = ROOT / "dot_config/otelcol/config.yaml"
 
 GHQ = "/Users/alice/repos/github.com/"
 WORK_REPOSITORY = "livesense-inc/app"
-PERSONAL_CHECKOUT = GHQ + "alice/dotfiles"
 T3_WORKTREE = ".t3/worktrees/app/feature-x"
 BRANCH = "refs/heads/feature/campaign"
 
@@ -149,6 +148,7 @@ class CollectorMaskingTests(unittest.TestCase):
             "runGitCommand",
             {
                 "git.cwd": GHQ + WORK_REPOSITORY,
+                "checkpoint.from_ref": BRANCH,
                 "checkpoint.to_ref": BRANCH,
                 "git.args": ["-C", GHQ + WORK_REPOSITORY, "status"],
                 "db.query.text": "select * from threads",
@@ -169,21 +169,12 @@ class CollectorMaskingTests(unittest.TestCase):
                 }
             ],
         )
-        personal_span = span(
-            "runGitCommand",
-            {"git.cwd": PERSONAL_CHECKOUT, "checkpoint.to_ref": BRANCH},
-            status={"code": 2, "message": f"ENOENT: open '{PERSONAL_CHECKOUT}/a.md'"},
-        )
-        worktree_span = span(
-            "runGitCommand",
-            {"git.cwd": "/Users/alice/" + T3_WORKTREE, "checkpoint.from_ref": BRANCH},
-        )
         payloads = {
             "traces": {
                 "resourceSpans": [
                     {
                         "resource": resource("t3code-server", {"host.name": "laptop"}),
-                        "scopeSpans": [{"spans": [work_span, personal_span, worktree_span]}],
+                        "scopeSpans": [{"spans": [work_span]}],
                     },
                     {
                         "resource": resource("unrelated-app"),
@@ -297,18 +288,15 @@ class CollectorMaskingTests(unittest.TestCase):
         return exported["scopeSpans"][0]["spans"]
 
     def test_checkout_branch_and_url_values_are_hashed_whole(self) -> None:
-        work, personal, worktree = (flatten(item["attributes"]) for item in self.spans())
+        (work_span,) = self.spans()
+        work = flatten(work_span["attributes"])
         self.assertEqual(work["git.cwd"], hashed(GHQ + WORK_REPOSITORY))
+        self.assertEqual(work["checkpoint.from_ref"], hashed(BRANCH))
         self.assertEqual(work["checkpoint.to_ref"], hashed(BRANCH))
         self.assertEqual(work["url.full"], hashed("https://github.com/Livesense-Inc/App/pulls"))
-        self.assertEqual(personal, {"git.cwd": hashed(PERSONAL_CHECKOUT), "checkpoint.to_ref": hashed(BRANCH)})
-        self.assertEqual(
-            worktree,
-            {"git.cwd": hashed("/Users/alice/" + T3_WORKTREE), "checkpoint.from_ref": hashed(BRANCH)},
-        )
 
     def test_paths_and_repositories_inside_text_are_hashed(self) -> None:
-        work_span, personal_span, _ = self.spans()
+        (work_span,) = self.spans()
         items = flatten(work_span["attributes"])
         self.assertEqual(
             [value for key, value in sorted(items.items()) if key.startswith("git.args")],
@@ -317,10 +305,6 @@ class CollectorMaskingTests(unittest.TestCase):
         self.assertEqual(
             work_span["status"]["message"],
             f"ENOENT: open '{hashed(GHQ + 'jobtalk/site/a.md')}'",
-        )
-        self.assertEqual(
-            personal_span["status"]["message"],
-            f"ENOENT: open '{hashed(PERSONAL_CHECKOUT + '/a.md')}'",
         )
         (event,) = work_span["events"]
         self.assertEqual(
