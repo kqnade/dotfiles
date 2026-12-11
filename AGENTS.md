@@ -59,8 +59,9 @@ the default verification. Fixing a defect, adding a file, or retiring a target d
 require a new test.
 
 - Add or extend a test only when a regression would be silent and costly and no existing check
-  catches it: secret and identity masking, command blocking, and preserving user-owned files
-  during removal or overwrite.
+  catches it, such as secret and identity masking, command blocking, download verification,
+  checks or CI gates that could pass on failure, and preserving user-owned files during removal
+  or overwrite.
 - Do not commit tests written to explore or reproduce a problem. Keep one test per observable
   outcome, not one per defect, platform, or edge case found while working.
 - Do not add tests that only prove a retired file, setting, service, or wording is absent. The
