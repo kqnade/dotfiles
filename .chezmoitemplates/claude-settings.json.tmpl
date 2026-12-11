@@ -18,6 +18,7 @@
     "datadog@claude-plugins-official": true,
     "github@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
+    "parallel@parallel-agent-skills": true,
     "typescript-lsp@claude-plugins-official": true
   },
   "env": {
@@ -29,6 +30,14 @@
     "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_METRICS_EXPORTER": "otlp"
+  },
+  "extraKnownMarketplaces": {
+    "parallel-agent-skills": {
+      "source": {
+        "repo": "parallel-web/parallel-agent-skills",
+        "source": "github"
+      }
+    }
   },
   "feedbackDrafts": "off",
   "fileCheckpointingEnabled": false,
