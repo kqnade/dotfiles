@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+current="$(cat)"
+if [[ -z "$current" ]]; then
+  current='{}'
+fi
+printf '%s\n' "$current" | jq '
+  .observability = (.observability // {}) + {
+    otlpTracesUrl: "http://127.0.0.1:4318/v1/traces",
+    otlpMetricsUrl: "http://127.0.0.1:4318/v1/metrics",
+    otlpLogsUrl: "http://127.0.0.1:4318/v1/logs"
+  }
+'

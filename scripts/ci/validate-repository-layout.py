@@ -10,7 +10,8 @@ from validate_common import ROOT, fail, tracked_files
 
 
 for path in tracked_files():
-    if path.suffix != ".json":
+    # chezmoi modify_ sources are scripts that print the target file.
+    if path.suffix != ".json" or path.name.startswith("modify_"):
         continue
     try:
         json.loads(path.read_text())

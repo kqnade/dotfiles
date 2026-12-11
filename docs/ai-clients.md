@@ -97,6 +97,8 @@ macOS では LaunchAgent `dev.mise.otelcol`、Linux と WSL では systemd user 
   span 名、event 名、scope、metric の説明、span link の属性は対象外です。パスに空白があると、空白より後ろは置き換わりません。
 - `host.name`、コマンド名、`http.route` などはそのまま送ります。saltは使わないため、
   同じ値は同じハッシュになって集計できる一方、元の値を知っていれば照合できます。
+- T3 Code は macOS だけで、`~/.t3/userdata/settings.json` の `observability` に送信先を書きます。
+  T3 Code は送信先を起動時に読むため、適用後に再起動してください。
 
 New Relic のライセンスキーは、Collector の起動時に `client_runtime.onepassword.references.new_relic` を
 1Password から読み、Collector の環境変数だけに渡します。読めない間は 10 秒間隔で最大 6 回試し、
@@ -109,6 +111,7 @@ Windows の PATH と interop の環境変数が渡らないため、起動でき
 ```sh
 mise exec -- python3 -B scripts/ci/test-otelcol-masking.py
 mise exec -- python3 -B scripts/ci/test-otelcol-serve.py
+mise exec -- python3 -B scripts/ci/test-t3-settings.py
 ```
 
 ## 管理ファイルの削除と検証

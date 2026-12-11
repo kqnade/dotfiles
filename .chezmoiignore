@@ -36,6 +36,7 @@ renovate.jsonc
 
 {{ if ne .chezmoi.os "darwin" -}}
 .local/bin/tailscale
+.t3
 {{ end -}}
 
 {{- $isWsl := and (eq .chezmoi.os "linux") (contains "microsoft" (.chezmoi.kernel.osrelease | default "" | lower)) }}
