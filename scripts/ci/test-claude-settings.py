@@ -105,6 +105,24 @@ class ClaudeSettingsTests(unittest.TestCase):
         )
         self.assertEqual(json.loads(result.stdout), self.settings_for("linux"))
 
+    def test_telemetry_goes_only_to_the_local_collector_without_content(self) -> None:
+        for os_name in ("darwin", "linux"):
+            with self.subTest(os_name=os_name):
+                env = self.settings_for(os_name)["env"]
+                self.assertEqual(env["CLAUDE_CODE_ENABLE_TELEMETRY"], "1")
+                self.assertEqual(env["OTEL_EXPORTER_OTLP_ENDPOINT"], "http://127.0.0.1:4318")
+                content_or_other_destinations = [
+                    name
+                    for name in env
+                    if name.startswith("OTEL_LOG_")
+                    or (
+                        name.startswith("OTEL_EXPORTER_OTLP_")
+                        and name.endswith(("_ENDPOINT", "_HEADERS"))
+                        and name != "OTEL_EXPORTER_OTLP_ENDPOINT"
+                    )
+                ]
+                self.assertEqual(content_or_other_destinations, [])
+
     def test_default_permission_mode_is_auto(self) -> None:
         self.assertEqual(
             self.settings_for("darwin")["permissions"]["defaultMode"], "auto"

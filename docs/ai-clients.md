@@ -97,6 +97,8 @@ macOS では LaunchAgent `dev.mise.otelcol`、Linux と WSL では systemd user 
   span 名、event 名、scope、metric の説明、span link の属性は対象外です。パスに空白があると、空白より後ろは置き換わりません。
 - `host.name`、コマンド名、`http.route` などはそのまま送ります。saltは使わないため、
   同じ値は同じハッシュになって集計できる一方、元の値を知っていれば照合できます。
+- Claude Code は `CLAUDE_CODE_ENABLE_TELEMETRY=1` で metrics と logs を送ります。
+  プロンプト本文やツール引数を記録する `OTEL_LOG_*` は有効にしません。
 - T3 Code は macOS だけで、`~/.t3/userdata/settings.json` の `observability` に送信先を書きます。
   T3 Code は送信先を起動時に読むため、適用後に再起動してください。
 
