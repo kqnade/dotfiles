@@ -11,6 +11,7 @@ Apply these after any repository `AGENTS.md`. The full text is `~/.agents/AGENTS
 - Add a test only when an observable responsibility boundary changes.
 - Do not create or draft PR/MR titles or bodies. Return bullet material only when asked.
 - Put the conclusion first. Keep facts, conditions, and uncertainty.
+- Search the web with Exa for documentation and pinpoint lookups, and with Parallel for investigation and comparison. Put only public terms in queries.
 
 Shared skills live in `~/.agents/skills/`:
 

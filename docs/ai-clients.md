@@ -81,6 +81,7 @@ LinuxのHerdr integrationは会社用Claudeが有効な場合だけ導入しま�
 
 Claude CodeとCursorはParallelとExaのhosted MCPでweb検索します。検索クエリと取得するURLは各社へ送られます。
 会社のrepositoryで使う場合も同じです。サインイン後の呼び出しは各社のaccountに課金されます。
+使い分けは共通指示`dot_agents/AGENTS.md`の`Web search`と、Cursorの`dot_cursor/rules/agents.mdc`に書きます。
 
 - Claude CodeはParallelを設定の`extraKnownMarketplaces`で`parallel-web/parallel-agent-skills`から登録し、
   `parallel@parallel-agent-skills`を有効にします。Exaは`exa@claude-plugins-official`を有効にします。
