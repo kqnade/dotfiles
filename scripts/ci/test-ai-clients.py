@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check client selection, Claude opt-in, and managed file retirement."""
+"""Check client selection, Claude opt-in, Cursor MCP merging, and managed file retirement."""
 
 from __future__ import annotations
 
@@ -228,6 +228,44 @@ class AIClientTests(unittest.TestCase):
         services = {"yaskkserv2", "otelcol"}
         self.assertEqual(set(bootstrap["macos"]["launchd"]["agents"]), services)
         self.assertEqual(set(bootstrap["linux"]["systemd"]["units"]), services)
+
+    def test_cursor_mcp_apply_keeps_user_servers_and_settings(self):
+        user_config = {
+            "mcpServers": {"user": {"command": "user-server", "args": ["--flag"]}},
+            "userSetting": True,
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary).resolve()
+
+            def apply(home):
+                result = subprocess.run(
+                    ["chezmoi", "--source", str(ROOT), "--destination", str(home),
+                     "--override-data", '{"claude_work_enabled":false}',
+                     "--persistent-state", str(home / "state.boltdb"),
+                     "--no-tty", "apply", str(home / ".cursor")],
+                    cwd=home,
+                    env={**os.environ, "HOME": str(home),
+                         "XDG_CACHE_HOME": str(home / "cache"),
+                         "XDG_CONFIG_HOME": str(home / "config"),
+                         "XDG_DATA_HOME": str(home / "data")},
+                    text=True, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads((home / ".cursor/mcp.json").read_text())
+
+            fresh_home = temp / "fresh"
+            fresh_home.mkdir()
+            managed = apply(fresh_home)
+            user_home = temp / "user"
+            (user_home / ".cursor").mkdir(parents=True)
+            (user_home / ".cursor/mcp.json").write_text(json.dumps(user_config))
+            expected = {
+                **managed,
+                **user_config,
+                "mcpServers": {**managed["mcpServers"], **user_config["mcpServers"]},
+            }
+            for _ in range(2):
+                self.assertEqual(apply(user_home), expected)
 
 
 if __name__ == "__main__":
