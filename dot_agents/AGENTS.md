@@ -88,8 +88,8 @@
   for a sourced probability, choice among options, or score.
 - When the chosen provider is unavailable, rate-limited, or unhelpful, try the other provider
   before the client's built-in web tools.
-- Queries and fetched URLs go to the provider. Use only public terms: no secrets, credentials,
-  private repository content, internal hostnames, or customer data.
+- Queries and fetched URLs go to the provider. Send only public information in both: no secrets,
+  credentials, private repository content, internal hostnames, or customer data.
 - Parallel `web_research` and Exa Agent bill the signed-in account. Use them only when the user
   explicitly asks for in-depth research. Prefer Parallel `web_research` over the CLI-backed
   Parallel skills, which need `parallel-cli`.
