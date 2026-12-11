@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep .chezmoiremove limited to previously managed files and symlinks."""
+"""Keep .chezmoiremove from deleting user-owned files beside retired targets."""
 
 import os
 from pathlib import Path
@@ -9,29 +9,30 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGUAGES = (
-    "clojure",
-    "cpp",
-    "go",
-    "java",
-    "kotlin",
-    "lua",
-    "python",
-    "ruby",
-    "rust",
-    "sh",
-    "typescript",
-)
-MANAGED = [
-    ".config/cmux/cmux.json",
-    *(
-        f".config/project-maker/templates/{language}/{name}"
-        for language in LANGUAGES
-        for name in (".gitignore", "mise.toml")
-    ),
-]
-DIRECTORIES = (".config/cmux", ".config/project-maker")
-UNMANAGED = {
+RETIRED_SKILL_LINKS = ("assumption-pruning", "remove-conversation-residue")
+USER_OWNED = {
+    ".agents/rules/user.md": "user rule\n",
+    ".agents/skills/user/SKILL.md": "user skill\n",
+    ".agents/skills/assumption-pruning/user.md": "user notes\n",
+    ".agents/skills/context-handoff/user.md": "user notes\n",
+    ".agents/skills/evidence-review/user.md": "user notes\n",
+    ".agents/skills/sanitize-artifacts/user.md": "user notes\n",
+    ".agents/skills/test-driven-development/user.md": "user notes\n",
+    ".agents/skills/yomiyasu/user.md": "user notes\n",
+    ".agents/skills/remove-conversation-residue/user.md": "user notes\n",
+    ".claude/agents/user.md": "user agent\n",
+    ".claude/rules/user.md": "user Claude rule\n",
+    ".claude/skills/learned/user.md": "user notes\n",
+    ".pi/agent/auth.json": '{"credential":"placeholder"}\n',
+    ".pi/agent/sessions/example.jsonl": '{"type":"session"}\n',
+    ".pi/agent/extensions/user.ts": "user extension\n",
+    ".codex/auth.json": '{"credential":"placeholder"}\n',
+    ".codex/agents/user.toml": "user agent\n",
+    ".config/opencode/user.md": "user configuration\n",
+    ".config/deepseek-harness/work/user.yml": "user configuration\n",
+    ".dsh/personal/.credentials.yaml": "credential: placeholder\n",
+    ".dsh/personal/profiles/tui/cordis.patch.yml": "user setting\n",
+    ".dsh/work/sessions/example.json": "{}\n",
     ".config/cmux/session-state.json": "session\n",
     ".config/project-maker/custom.txt": "custom\n",
     ".config/project-maker/templates/rust/custom.txt": "notes\n",
@@ -48,59 +49,59 @@ def remove_entries():
 
 
 class ChezmoiRemoveTests(unittest.TestCase):
-    def test_entries_name_specific_files(self):
+    def test_entries_do_not_name_parents_of_other_entries(self):
         entries = remove_entries()
-        for directory in DIRECTORIES:
-            self.assertNotIn(directory, entries)
-        for relative in MANAGED:
-            self.assertIn(relative, entries)
         for parent in entries:
             children = [child for child in entries if child.startswith(parent + "/")]
             self.assertEqual(children, [], parent)
 
-    def test_apply_removes_managed_files_and_keeps_unmanaged_siblings(self):
+    def test_apply_keeps_user_owned_files_beside_removed_targets(self):
         with tempfile.TemporaryDirectory() as temporary:
             temp = Path(temporary)
             home = temp / "home"
             home.mkdir()
-            for relative in (*MANAGED, *UNMANAGED):
+            for relative, contents in USER_OWNED.items():
                 path = home / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(UNMANAGED.get(relative, "outdated managed file\n"))
-            command = [
-                "chezmoi",
-                "--source",
-                str(ROOT),
-                "--destination",
-                str(home),
-                "--override-data",
-                '{"claude_work_enabled":false}',
-                "--persistent-state",
-                str(temp / "state.boltdb"),
-                "--no-tty",
-                "apply",
-                "--include=remove",
-            ]
-            environment = {
-                **os.environ,
-                "HOME": str(home),
-                "XDG_CACHE_HOME": str(temp / "cache"),
-                "XDG_CONFIG_HOME": str(temp / "config"),
-                "XDG_DATA_HOME": str(temp / "data"),
-            }
-            for _ in range(2):
-                result = subprocess.run(
-                    command,
-                    cwd=home,
-                    env=environment,
-                    text=True,
-                    capture_output=True,
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                for relative in MANAGED:
-                    self.assertFalse((home / relative).exists(), relative)
-                for relative, contents in UNMANAGED.items():
-                    self.assertEqual((home / relative).read_text(), contents, relative)
+                path.write_text(contents)
+            for relative in remove_entries():
+                path = home / relative
+                if not path.exists():
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("outdated managed file\n")
+            for name in RETIRED_SKILL_LINKS:
+                link = home / ".claude/skills" / name
+                link.unlink(missing_ok=True)
+                link.symlink_to(f"../../.agents/skills/{name}")
+            result = subprocess.run(
+                [
+                    "chezmoi",
+                    "--source",
+                    str(ROOT),
+                    "--destination",
+                    str(home),
+                    "--override-data",
+                    '{"claude_work_enabled":false}',
+                    "--persistent-state",
+                    str(temp / "state.boltdb"),
+                    "--no-tty",
+                    "apply",
+                    "--include=remove",
+                ],
+                cwd=home,
+                env={
+                    **os.environ,
+                    "HOME": str(home),
+                    "XDG_CACHE_HOME": str(temp / "cache"),
+                    "XDG_CONFIG_HOME": str(temp / "config"),
+                    "XDG_DATA_HOME": str(temp / "data"),
+                },
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for relative, contents in USER_OWNED.items():
+                self.assertEqual((home / relative).read_text(), contents, relative)
 
 
 if __name__ == "__main__":

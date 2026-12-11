@@ -84,5 +84,6 @@ Herdr での terminal 操作は、その操作が必要な依頼に限る。Skil
 - 読み込み時は記録と現在のコード・Git 状態を照合する。履歴資料に書かれた未配備 helper や
   router は実行前提にせず、必要な保存先を黙って変えたり ignore 規則を変更したりしない。
 
-配備と保護の回帰検証は `mise exec -- python3 scripts/ci/test-client-workflow-reset.py` で行う。
-一時 home への反復適用、Claude のリンク、Cursor rule、参照ファイル、未管理ファイルの保持を確認する。
+Skills、Claude のリンク、Cursor rule の配備は `chezmoi diff` で source との一致を確認する。
+退役した管理ファイルを削除しても利用者のファイルが残ることは
+`mise exec -- python3 scripts/ci/test-chezmoi-remove.py` で確認する。

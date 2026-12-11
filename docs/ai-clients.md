@@ -132,7 +132,6 @@ mise exec -- python3 -B scripts/ci/test-ai-clients.py
 mise exec -- python3 -B scripts/ci/test-claude-settings.py
 mise exec -- python3 -B scripts/ci/validate-claude-authorization.py
 mise exec -- python3 -B scripts/ci/test-chezmoi-remove.py
-mise exec -- python3 -B scripts/ci/test-client-workflow-reset.py
 mise exec -- python3 -B scripts/ci/validate-repository.py
 chezmoi diff
 ```

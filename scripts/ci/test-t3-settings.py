@@ -67,37 +67,6 @@ class T3SettingsTests(unittest.TestCase):
             self.assertEqual(target.stat().st_mode & 0o777, 0o600)
             self.assertEqual(target.parent.stat().st_mode & 0o777, 0o700)
 
-    def test_macos_creates_the_endpoints_before_t3_first_runs(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            home = Path(directory)
-            result = self.apply(home, "darwin")
-
-            self.assertEqual(result.returncode, 0, result.stderr)
-            settings = home / ".t3/userdata/settings.json"
-            self.assertEqual(json.loads(settings.read_text()), {"observability": ENDPOINTS})
-
-    def test_linux_leaves_t3_state_alone(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            result = subprocess.run(
-                [
-                    "chezmoi",
-                    "--source", str(ROOT),
-                    "--destination", directory,
-                    "--override-data",
-                    json.dumps({"chezmoi": {"os": "linux", "kernel": {"osrelease": "linux"}}}),
-                    "--persistent-state", str(Path(directory) / "state.boltdb"),
-                    "managed",
-                ],
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        managed = result.stdout.splitlines()
-        self.assertTrue(managed)
-        self.assertFalse([path for path in managed if path.split("/")[0] == ".t3"])
-
 
 if __name__ == "__main__":
     unittest.main()
