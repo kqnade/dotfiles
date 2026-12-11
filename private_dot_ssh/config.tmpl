@@ -4,3 +4,8 @@ Host *
     # terminal type" breakage over SSH. Sent via the pty request, so no
     # AcceptEnv is needed on the server side.
     SetEnv TERM=xterm-256color
+{{- if eq .chezmoi.os "darwin" }}
+    # GUI and launchd processes inherit launchd's SSH_AUTH_SOCK instead of
+    # the shell's, so point ssh at the 1Password agent directly.
+    IdentityAgent {{ .client_runtime.onepassword.sockets.darwin | quote }}
+{{- end }}
