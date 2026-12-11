@@ -85,13 +85,15 @@ Claude CodeとCursorはParallelとExaのhosted MCPでweb検索します。検索
 
 - Claude CodeはParallelを設定の`extraKnownMarketplaces`で`parallel-web/parallel-agent-skills`から登録し、
   `parallel@parallel-agent-skills`を有効にします。Exaは`exa@claude-plugins-official`を有効にします。
-  未取得のpluginはsession開始後に背景で取得されます。
+  未取得のpluginはsession開始後に背景で取得されます。`/plugin`のErrorsに`not cached`が出る場合は、
+  `claude plugin install exa@claude-plugins-official`のように対象を指定してインストールします。
 - Claude Codeの両pluginはサインインなしでも検索できます。Parallelの`web_research`とExa Agentはサインインが必要で、
   `/mcp`で`parallel-search`または`exa`を選んでサインインします。
 - Parallel pluginのdeep research、enrichment、FindAll、Monitorのskillは`parallel-cli`の導入と認証が別に必要です。
   このrepositoryは`parallel-cli`を導入しません。
 - Cursorは`~/.cursor/mcp.json`の`mcpServers.parallel`と`mcpServers.exa`に、サインインを要求する
   `https://mcp.parallel.ai/mcp?login`と`https://mcp.exa.ai/mcp?login`を設定します。ほかのserverとキーは保持します。
+  既存ファイルのコメントと末尾カンマは読み込めますが、書き戻すとコメントは消えます。
   初回はCursorのMCP設定、または`cursor-agent mcp login parallel`と`cursor-agent mcp login exa`でサインインします。
 
 ## New Relic への telemetry
