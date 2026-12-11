@@ -18,8 +18,9 @@ Command Line Tools が未導入の場合は OS の確認画面が開きます。
 [mise/config.toml](../mise/config.toml) の `[bootstrap.packages]` が次を管理します。
 
 - sheldon の aqua バイナリが参照する `openssl@4`（mise の `brew` manager）
-- Cask の Scroll Reverser
+- Cask の Cursor / Grok Build（`grok-build-app`）、T3 Code（`t3-code`）、Scroll Reverser
 
+`cursor-agent` は pinned mise tool のままにし、`brew-cask:cursor-cli` は入れません。
 aqua / mise tool で完結する CLI は brew formula に寄せません。formula はランタイム共有
 ライブラリなど、それ以外で埋められない最小分だけにします。
 

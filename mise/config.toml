@@ -4,6 +4,10 @@
 # macOS. brew formulae stay minimal: only runtime libs that aqua
 # binaries need and mise tools cannot ship. sheldon links OpenSSL 4.
 "brew:openssl@4" = "latest"
+# Former Homebrew token was cursor; the app bundle is now Grok Build.
+# cursor-agent stays a pinned mise tool; do not also install brew-cask:cursor-cli.
+"brew-cask:grok-build-app" = "latest"
+"brew-cask:t3-code" = "latest"
 "brew-cask:scroll-reverser" = "latest"
 
 # Fedora
