@@ -81,8 +81,10 @@ dictionary sources belong in `.chezmoiexternal.toml.tmpl`; removed managed targe
 
 ## Platform invariants
 
-- macOS uses its built-in zsh, Git, SSH, and Xcode Command Line Tools. Casks use mise's built-in
-  `brew-cask` manager; no Brewfile or external `brew` CLI is required.
+- macOS uses its built-in zsh, Git, SSH, and Xcode Command Line Tools. Prefer aqua, mise tools, and
+  other pinned backends over Homebrew formulae. When a prebuilt binary still needs a shared
+  library those backends cannot ship, add the minimal `brew:` formula under bootstrap packages.
+  Casks use mise's built-in `brew-cask` manager. No Brewfile or external `brew` CLI is required.
 - macOS support is Apple Silicon. Do not add an Intel CI job or Cargo source fallbacks that exist
   only for macOS x64.
 - macOS and Linux desktop use the native 1Password SSH agent socket. WSL deploys

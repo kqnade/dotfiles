@@ -59,9 +59,10 @@ settings = config.get("settings", {})
 if settings.get("system_packages", {}).get("managers") != [
     "dnf",
     "pacman",
+    "brew",
     "brew-cask",
 ]:
-    fail("only dnf, pacman, and brew-cask may manage bootstrap packages")
+    fail("only dnf, pacman, brew, and brew-cask may manage bootstrap packages")
 if settings.get("npm", {}).get("package_manager") != "auto":
     fail("npm tools must use mise's embedded installer")
 if settings.get("task", {}).get("run_auto_install") is not False:
@@ -96,6 +97,11 @@ if min_version < (2026, 11, 8):
 packages = config.get("bootstrap", {}).get("packages", {})
 if any(version != "latest" for version in packages.values()):
     fail("bootstrap packages must use the package manager's current version")
+brew_packages = {name for name in packages if name.startswith("brew:")}
+if brew_packages != {"brew:openssl@4"}:
+    fail("brew formulae must stay minimal: only openssl@4 for sheldon")
+if packages.get("brew:openssl@4") != "latest":
+    fail("macOS must install OpenSSL 4 for the sheldon aqua binary")
 if "dnf:openssl3-devel" in packages or "dnf:openssl-devel" in packages:
     fail(
         "Fedora OpenSSL headers depend on the release; "

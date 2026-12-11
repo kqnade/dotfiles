@@ -13,6 +13,16 @@ Command Line Tools が未導入の場合は OS の確認画面が開きます。
 `install.sh` が mise の導入、repository checkout、`mise bootstrap --yes` まで
 続行します。
 
+## system packages
+
+[mise/config.toml](../mise/config.toml) の `[bootstrap.packages]` が次を管理します。
+
+- sheldon の aqua バイナリが参照する `openssl@4`（mise の `brew` manager）
+- Cask の Scroll Reverser
+
+aqua / mise tool で完結する CLI は brew formula に寄せません。formula はランタイム共有
+ライブラリなど、それ以外で埋められない最小分だけにします。
+
 ## macOS defaults
 
 Dock、Finder、keyboard、trackpad は mise の friendly sections、それ以外は

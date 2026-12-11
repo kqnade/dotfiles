@@ -1,7 +1,9 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [bootstrap.packages]
-# macOS
+# macOS. brew formulae stay minimal: only runtime libs that aqua
+# binaries need and mise tools cannot ship. sheldon links OpenSSL 4.
+"brew:openssl@4" = "latest"
 "brew-cask:scroll-reverser" = "latest"
 
 # Fedora

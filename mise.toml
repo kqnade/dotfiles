@@ -9,7 +9,7 @@ lockfile = true
 # Use mise's embedded npm installer. Shelling out to Node's npm can trigger its
 # automatic reshim wrapper before mise itself is available on the install PATH.
 npm.package_manager = "auto"
-system_packages.managers = ["dnf", "pacman", "brew-cask"]
+system_packages.managers = ["dnf", "pacman", "brew", "brew-cask"]
 task.run_auto_install = false
 
 [tool_alias]
