@@ -139,6 +139,23 @@ restart_sec = "2s"
 standard_output = "journal"
 standard_error = "journal"
 
+[bootstrap.macos.launchd.agents.otelcol]
+program = "~/repos/github.com/kqnade/dotfiles/scripts/otelcol-serve.sh"
+run_at_load = true
+keep_alive = true
+kickstart = true
+stdout_path = "~/Library/Logs/otelcol.log"
+stderr_path = "~/Library/Logs/otelcol.err"
+
+[bootstrap.linux.systemd.units.otelcol]
+description = "Local OpenTelemetry Collector forwarding masked telemetry to New Relic"
+exec_start = "~/repos/github.com/kqnade/dotfiles/scripts/otelcol-serve.sh"
+after = ["network.target"]
+restart = "on-failure"
+restart_sec = "30s"
+standard_output = "journal"
+standard_error = "journal"
+
 [bootstrap.hooks.pre-packages]
 run = "bash \"${DOTFILES_ROOT:-$HOME/repos/github.com/kqnade/dotfiles}/scripts/remove-legacy-yaskkserv2.sh\""
 

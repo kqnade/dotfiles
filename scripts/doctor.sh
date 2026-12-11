@@ -111,7 +111,7 @@ main() {
   run_check "UDEV Gothic" font_ok
   run_check "SKK dictionary" test -s "${HOME}/.skk/dictionary.yaskkserv2"
   run_check "SKK dictionary freshness" skk_dictionary_fresh
-  run_check "yaskkserv2 service" service_ok
+  run_check "managed services" service_ok
   run_check "yaskkserv2 port" dotfiles_port_open 127.0.0.1 1178
   if dotfiles_is_wsl; then
     run_check "WSL proxies" wsl_proxies_ok

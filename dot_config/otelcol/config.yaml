@@ -1,0 +1,94 @@
+# Local collector for T3 Code and Claude Code telemetry. It drops unknown
+# services, removes identities, and hashes paths, repositories, branches, and
+# URLs before export.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+    spike_limit_mib: 50
+
+  # Claude Code passes its OTLP settings to every command it runs. Only the
+  # clients this collector was set up for may reach New Relic.
+  filter/known-services:
+    error_mode: ignore
+    traces:
+      span:
+        - 'resource.attributes["service.name"] == nil or not IsMatch(resource.attributes["service.name"], "^(?:claude-code|t3code-(?:desktop|server|web))$")'
+    metrics:
+      metric:
+        - 'resource.attributes["service.name"] == nil or not IsMatch(resource.attributes["service.name"], "^(?:claude-code|t3code-(?:desktop|server|web))$")'
+    logs:
+      log_record:
+        - 'resource.attributes["service.name"] == nil or not IsMatch(resource.attributes["service.name"], "^(?:claude-code|t3code-(?:desktop|server|web))$")'
+
+  # Values that name a checkout, branch, or URL are hashed whole. Inside any
+  # other text, home paths (Unix or Windows), T3 worktrees, GitHub
+  # repositories, and work organizations are hashed where they match.
+  # Each hash is "sha256:<hex>" of the replaced text.
+  transform/mask:
+    error_mode: ignore
+    trace_statements:
+      - context: resource
+        statements: &mask-attributes
+          - 'delete_matching_keys(attributes, "^(?:user\\.(?:email|account_uuid|account_id|id|name)|enduser\\.id|process\\.owner|organization\\.id|db\\.query\\.text|exception\\.stacktrace)$")'
+          - 'set(attributes["git.cwd"], Concat(["sha256:", SHA256(attributes["git.cwd"])], "")) where IsString(attributes["git.cwd"])'
+          - 'set(attributes["checkpoint.cwd"], Concat(["sha256:", SHA256(attributes["checkpoint.cwd"])], "")) where IsString(attributes["checkpoint.cwd"])'
+          - 'set(attributes["checkpoint.from_ref"], Concat(["sha256:", SHA256(attributes["checkpoint.from_ref"])], "")) where IsString(attributes["checkpoint.from_ref"])'
+          - 'set(attributes["checkpoint.to_ref"], Concat(["sha256:", SHA256(attributes["checkpoint.to_ref"])], "")) where IsString(attributes["checkpoint.to_ref"])'
+          - 'set(attributes["url.full"], Concat(["sha256:", SHA256(attributes["url.full"])], "")) where IsString(attributes["url.full"])'
+          - 'set(attributes["url.path"], Concat(["sha256:", SHA256(attributes["url.path"])], "")) where IsString(attributes["url.path"])'
+          - 'flatten(attributes)'
+          - 'replace_all_patterns(attributes, "value", "(?i)(?:/Users|/home)/[^\\s\"\\x27<>|,;()\\[\\]{}]+|[A-Z]:\\\\Users\\\\[^\\s\"\\x27<>|,;()\\[\\]{}]+|\\.t3(?:/|\\\\)worktrees(?:/|\\\\)[^\\s\"\\x27<>|,;()\\[\\]{}]+|github\\.com(?:/|:)[^\\s\"\\x27<>|,;()\\[\\]{}]+|(?:livesense-inc|jobtalk)(?:/|\\\\|%2F)[^\\s\"\\x27<>|,;()\\[\\]{}]+", "$$0", SHA256, "sha256:%s")'
+      - context: span
+        statements: *mask-attributes
+      - context: span
+        statements:
+          - 'replace_pattern(status.message, "(?i)(?:/Users|/home)/[^\\s\"\\x27<>|,;()\\[\\]{}]+|[A-Z]:\\\\Users\\\\[^\\s\"\\x27<>|,;()\\[\\]{}]+|\\.t3(?:/|\\\\)worktrees(?:/|\\\\)[^\\s\"\\x27<>|,;()\\[\\]{}]+|github\\.com(?:/|:)[^\\s\"\\x27<>|,;()\\[\\]{}]+|(?:livesense-inc|jobtalk)(?:/|\\\\|%2F)[^\\s\"\\x27<>|,;()\\[\\]{}]+", "$$0", SHA256, "sha256:%s")'
+      - context: spanevent
+        statements: *mask-attributes
+    metric_statements:
+      - context: resource
+        statements: *mask-attributes
+      - context: datapoint
+        statements: *mask-attributes
+    log_statements:
+      - context: resource
+        statements: *mask-attributes
+      - context: log
+        statements: *mask-attributes
+      - context: log
+        statements:
+          - 'set(body, String(body)) where IsList(body) or IsMap(body)'
+          - 'replace_pattern(body, "(?i)(?:/Users|/home)/[^\\s\"\\x27<>|,;()\\[\\]{}]+|[A-Z]:\\\\Users\\\\[^\\s\"\\x27<>|,;()\\[\\]{}]+|\\.t3(?:/|\\\\)worktrees(?:/|\\\\)[^\\s\"\\x27<>|,;()\\[\\]{}]+|github\\.com(?:/|:)[^\\s\"\\x27<>|,;()\\[\\]{}]+|(?:livesense-inc|jobtalk)(?:/|\\\\|%2F)[^\\s\"\\x27<>|,;()\\[\\]{}]+", "$$0", SHA256, "sha256:%s")'
+
+  batch: {}
+
+exporters:
+  otlp_http/newrelic:
+    endpoint: https://otlp.nr-data.net
+    headers:
+      api-key: ${env:NEW_RELIC_LICENSE_KEY}
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/known-services, transform/mask, batch]
+      exporters: [otlp_http/newrelic]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/known-services, transform/mask, batch]
+      exporters: [otlp_http/newrelic]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/known-services, transform/mask, batch]
+      exporters: [otlp_http/newrelic]

@@ -80,7 +80,7 @@ jobs:
           mise lock
           mise -E work lock
           git diff --exit-code -- mise.lock mise.work.lock
-          mise install --locked chezmoi yq node python
+          mise install --locked chezmoi yq node python github:open-telemetry/opentelemetry-collector-releases
           mise exec -- python3 -B scripts/ci/validate-repository.py
           mise tasks validate
 

@@ -9,6 +9,7 @@ dotfiles_expand_home() {
 }
 
 DOTFILES_OP_GITHUB_REF='{{ .client_runtime.onepassword.references.github | replace "'" "'\\''" }}'
+DOTFILES_OP_NEW_RELIC_REF='{{ .client_runtime.onepassword.references.new_relic | replace "'" "'\\''" }}'
 DOTFILES_OP_SIGNER_DARWIN='{{ .client_runtime.onepassword.signers.darwin | replace "'" "'\\''" }}'
 DOTFILES_OP_SIGNER_LINUX='{{ .client_runtime.onepassword.signers.linux | replace "'" "'\\''" }}'
 DOTFILES_OP_SIGNER_WSL='{{ .client_runtime.onepassword.signers.wsl | replace "'" "'\\''" }}'

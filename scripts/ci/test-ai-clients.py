@@ -218,15 +218,16 @@ class AIClientTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIs(tomllib.loads(config.read_text())["data"]["claude_work_enabled"], expected)
 
-    def test_only_skk_services_remain_managed(self):
+    def test_only_skk_and_telemetry_services_are_managed(self):
         bootstrap = tomllib.loads((ROOT / "mise/config.toml").read_text())["bootstrap"]
         self.assertEqual(
             set(bootstrap["settings"]["macos"]),
             {"dock", "finder", "keyboard", "trackpad", "defaults"},
         )
         self.assertEqual(set(bootstrap["macos"]), {"launchd"})
-        self.assertEqual(set(bootstrap["macos"]["launchd"]["agents"]), {"yaskkserv2"})
-        self.assertEqual(set(bootstrap["linux"]["systemd"]["units"]), {"yaskkserv2"})
+        services = {"yaskkserv2", "otelcol"}
+        self.assertEqual(set(bootstrap["macos"]["launchd"]["agents"]), services)
+        self.assertEqual(set(bootstrap["linux"]["systemd"]["units"]), services)
 
 
 if __name__ == "__main__":

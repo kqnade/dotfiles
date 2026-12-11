@@ -76,6 +76,41 @@ Cursorの利用accountとデータの扱いは、そのrepositoryの規約に従
 
 LinuxのHerdr integrationは会社用Claudeが有効な場合だけ導入します。
 
+## New Relic への telemetry
+
+ローカルの OpenTelemetry Collector（`127.0.0.1:4318`）が T3 Code と Claude Code の telemetry を OTLP/HTTP で受け取り、
+マスクした結果を既存の New Relic（`https://otlp.nr-data.net`）へ転送します。
+macOS では LaunchAgent `dev.mise.otelcol`、Linux と WSL では systemd user unit として常駐します。
+設定は `dot_config/otelcol/config.yaml`、起動処理は `scripts/otelcol-serve.sh` にあります。
+
+- 転送するのは `service.name` が `claude-code`、`t3code-desktop`、`t3code-server`、`t3code-web` のものだけです。
+  Claude Code は OTLP の環境変数を実行するコマンドにも引き継ぐため、それ以外のプロセスの telemetry は破棄します。
+- `user.email`、`user.account_uuid`、`user.account_id`、`user.id`、`user.name`、`enduser.id`、`process.owner`、
+  `organization.id`、`db.query.text`、`exception.stacktrace` を削除します。
+- `git.cwd`、`checkpoint.cwd`、`checkpoint.from_ref`、`checkpoint.to_ref`、`url.full`、`url.path` は値全体を
+  `sha256:<hex>` に置き換えます。個人と仕事を区別しません。
+- それ以外の文字列でも、ホーム配下のパス（`/Users/…`、`/home/…`、`C:\Users\…`）、T3 Code の worktree
+  （`.t3/worktrees/…`）、`github.com/<owner>/<repo>…`、`livesense-inc/…`・`jobtalk/…`（大文字小文字、`\`、`%2F` の区切りを含む）を
+  一致した部分ごとに `sha256:<hex>` へ置き換えます。
+- 置き換えは resource・span・span event・datapoint・log の属性値、span の status message、ログ本文に適用します。
+  リストとマップの属性値は `git.args.0` のようなキーへ展開し、リストとマップのログ本文は文字列にしてから適用します。
+  span 名、event 名、scope、metric の説明、span link の属性は対象外です。パスに空白があると、空白より後ろは置き換わりません。
+- `host.name`、コマンド名、`http.route` などはそのまま送ります。saltは使わないため、
+  同じ値は同じハッシュになって集計できる一方、元の値を知っていれば照合できます。
+
+New Relic のライセンスキーは、Collector の起動時に `client_runtime.onepassword.references.new_relic` を
+1Password から読み、Collector の環境変数だけに渡します。読めない間は 10 秒間隔で最大 6 回試し、
+それでも読めなければ終了して launchd または systemd の再起動に任せます。
+WSL では `~/.local/bin/op` の proxy が Windows 側の `op.exe` を起動します。systemd user unit には
+Windows の PATH と interop の環境変数が渡らないため、起動できずに再試行を続ける場合があります。
+ログは macOS が `~/Library/Logs/otelcol.err`、Linux が `journalctl --user -u dev.mise.otelcol` です。
+`mise run doctor` はサービスの登録だけを確認し、New Relic への到達は確認しません。
+
+```sh
+mise exec -- python3 -B scripts/ci/test-otelcol-masking.py
+mise exec -- python3 -B scripts/ci/test-otelcol-serve.py
+```
+
 ## 管理ファイルの削除と検証
 
 適用時は`.chezmoiremove`に列挙した廃止済みの管理ファイルだけを削除します。

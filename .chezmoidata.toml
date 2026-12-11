@@ -1,5 +1,6 @@
 [client_runtime.onepassword.references]
 github = "op://Personal/GitHub/token"
+new_relic = "op://Personal/j465rncuz4fcf2rc7aogcosypi/credential"
 
 [client_runtime.onepassword.signers]
 darwin = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"

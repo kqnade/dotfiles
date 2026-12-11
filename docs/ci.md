@@ -108,6 +108,10 @@ Fedora jobはcontainerなので、systemd user managerとlogin shell変更を実
 この2項目だけbootstrapから明示的に除外し、server binaryとdictionaryは別経路で
 実動確認します。
 
+OpenTelemetry Collectorは、runnerに1PasswordのNew Relicキーがないため起動しません。
+macOS jobはサービスの登録までを確認し、マスク処理は静的検証で実際のCollectorを通して確認します。
+New Relicへの送信は実機でだけ確認できます。
+
 WSLのWindows executable proxyも静的な保持検査までです。systemd user unitとWSL
 proxyを実機で保証するには、Fedora/Arch VMまたはself-hosted WSL runnerを追加する
 必要があります。
