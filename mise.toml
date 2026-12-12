@@ -91,7 +91,7 @@ postinstall = "bash \"${DOTFILES_ROOT:-$HOME/repos/github.com/kqnade/dotfiles}/s
 # Local OpenTelemetry Collector that masks T3 Code and Claude Code telemetry
 # before forwarding it to New Relic.
 [tools."github:open-telemetry/opentelemetry-collector-releases"]
-version = "0.166.0"
+version = "0.167.0"
 platforms.linux-x64.asset_pattern = "otelcol-contrib_*_linux_amd64.tar.gz"
 platforms.macos-arm64.asset_pattern = "otelcol-contrib_*_darwin_arm64.tar.gz"
 platforms.macos-x64.asset_pattern = "otelcol-contrib_*_darwin_amd64.tar.gz"
