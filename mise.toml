@@ -59,7 +59,7 @@ typos = "1.52.2"
 # Language runtimes
 rust = "1.100.1"
 python = "3.15.3"
-node = "26.14.0"
+node = "26.15.0"
 # denops and skkeleton need the deno executable. denops requires 2.3.0 or newer.
 deno = "2.9.9"
 "github:pnpm/pnpm" = "12.29.0"
