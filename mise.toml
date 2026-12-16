@@ -22,7 +22,7 @@ chezmoi = "2.75.0"
 # Intel macOS is unsupported. sheldon and delta publish Linux and Apple Silicon archives only.
 sheldon = { version = "0.8.6", os = ["linux", "macos/arm64"] }
 starship = "1.28.0"
-gh = "2.106.1"
+gh = "2.107.0"
 ghq = "1.12.0"
 git-lfs = "3.8.1"
 delta = { version = "0.23.0", os = ["linux", "macos/arm64"] }
