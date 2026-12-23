@@ -1,6 +1,6 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
-min_version = "2026.12.7"
+min_version = "2026.12.14"
 
 [settings]
 activate_aggressive = true
