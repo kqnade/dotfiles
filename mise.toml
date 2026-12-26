@@ -63,7 +63,7 @@ node = "26.15.1"
 # denops and skkeleton need the deno executable. denops requires 2.3.0 or newer.
 deno = "2.9.9"
 "github:pnpm/pnpm" = "12.30.1"
-uv = "0.13.17"
+uv = "0.14.0"
 
 # Agent and application CLIs
 1password-cli = { version = "2.44.0", url = 'https://cache.agilebits.com/dist/1P/op2/pkg/v{{ version }}/op_{{ os(macos="darwin") }}_{{ arch(x64="amd64") }}_v{{ version }}.zip', version_list_url = "https://mise-versions.jdx.dev/1password-cli" }
