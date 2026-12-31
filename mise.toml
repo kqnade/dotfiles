@@ -57,7 +57,7 @@ typos = "1.53.0"
 "npm:bash-language-server" = { version = "5.8.1", depends = ["node"] }
 
 # Language runtimes
-rust = "1.100.1"
+rust = "1.101.0"
 python = "3.15.3"
 node = "26.15.1"
 # denops and skkeleton need the deno executable. denops requires 2.3.0 or newer.
