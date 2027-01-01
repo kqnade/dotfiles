@@ -31,6 +31,7 @@ Dock、Finder、keyboard、trackpad は mise の friendly sections、それ以�
 
 次の imperative 処理だけを idempotent hook に残しています。
 
+- TextEdit を一度起動し、sandboxed defaults 用の container を作る
 - Finder plist の icon arrange 設定
 - screenshot directory の作成と設定
 - `~/Library` の hidden flag 解除
